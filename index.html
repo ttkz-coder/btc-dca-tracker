@@ -146,21 +146,6 @@
         #bg3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
         #bg3d.ready { opacity: 1; }
 
-        /* Mascot mood card */
-        .mood-stage { background: radial-gradient(ellipse at 50% 70%, var(--mood-glow, rgba(226,192,99,0.18)), transparent 65%); transition: background 0.8s ease; }
-        #mascotCanvas { opacity: 0; transition: opacity 0.8s ease; touch-action: pan-y; cursor: pointer; }
-        .mascot-ready #mascotCanvas { opacity: 1; }
-        .mascot-ready #mascotFallback { display: none; }
-        #mascotFallback { animation: floaty 2.4s ease-in-out infinite; }
-        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .speech-bubble { position: relative; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; }
-        .speech-bubble::before { content: ''; position: absolute; left: 22px; top: -7px; width: 12px; height: 12px; background: inherit; border-left: 1px solid rgba(255,255,255,0.1); border-top: 1px solid rgba(255,255,255,0.1); transform: rotate(45deg); backdrop-filter: blur(16px); }
-        @media (min-width: 768px) { .speech-bubble::before { left: -7px; top: 22px; transform: rotate(-45deg); } }
-        .speech-pop { animation: speechPop 0.35s ease-out; }
-        @keyframes speechPop { 0% { transform: scale(0.92); opacity: 0.3; } 100% { transform: scale(1); opacity: 1; } }
-        .mood-meter { background: linear-gradient(90deg, #FF4D4D 0%, #ff9a4d 30%, #9ca3af 50%, #9be15d 70%, #F5D061 100%); }
-        #moodMarker { transition: left 0.8s cubic-bezier(.2,.9,.3,1.2); }
-        @media (prefers-reduced-motion: reduce) { #mascotFallback { animation: none; } }
     </style>
 </head>
 <body class="min-h-[100dvh] flex justify-center pb-20 md:pb-6">
@@ -260,42 +245,6 @@
                                 <p class="text-[9px] md:text-[10px] text-gray-500 tracking-[0.15em] uppercase mb-1">Return</p>
                                 <div id="unrealizedProfitPercent" class="font-num text-xs md:text-sm font-bold px-2.5 py-1 rounded-md border backdrop-blur-sm inline-block">0.00%</div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3D MASCOT MOOD CARD (three.js) -->
-            <div id="moodCard" class="glass-card gold-border overflow-hidden">
-                <div class="grid grid-cols-1 md:grid-cols-5">
-                    <div id="mascotStage" class="mood-stage md:col-span-3 relative h-[300px] md:h-[380px]">
-                        <canvas id="mascotCanvas" class="absolute inset-0 w-full h-full" aria-label="มาสคอต 3D น้องบิต แตะเพื่อเล่นด้วย"></canvas>
-                        <div id="mascotFallback" class="absolute inset-0 flex items-center justify-center text-7xl pointer-events-none select-none">🪙</div>
-                        <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-full px-3 py-1 backdrop-blur-md text-[10px] font-num tracking-widest uppercase text-gray-300 pointer-events-none">
-                            <span id="moodEmoji">🪙</span> <span id="moodLabel">Loading</span>
-                        </div>
-                        <button id="moodDemoBtn" type="button" title="ลองดูทุกอารมณ์" class="absolute top-3 right-3 h-7 px-2.5 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all text-[10px] flex items-center gap-1">
-                            <i class="fas fa-masks-theater"></i> <span id="moodDemoText">Preview</span>
-                        </button>
-                        <p class="absolute bottom-2 left-0 right-0 text-center text-[9px] text-gray-600 tracking-widest uppercase pointer-events-none">แตะน้องบิตเพื่อแหย่เล่น</p>
-                    </div>
-                    <div class="md:col-span-2 p-5 md:pl-2 flex flex-col justify-center gap-4">
-                        <div>
-                            <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase flex items-center gap-2 mb-2">
-                                <i class="fa-brands fa-bitcoin text-gold-400"></i> น้องบิต Mood
-                            </h3>
-                            <p id="moodTitle" class="text-xl md:text-2xl font-bold text-white">กำลังเช็คกราฟ...</p>
-                        </div>
-                        <div id="moodSpeech" class="speech-bubble px-4 py-3 text-sm text-gray-200 leading-relaxed">รอแป๊บค่ะ น้องบิตขอดูราคาก่อนว่าวันนี้ต้องยิ้มหรือร้องไห้</div>
-                        <div>
-                            <div class="flex justify-between items-end mb-1.5">
-                                <span class="text-[10px] text-gray-500 uppercase tracking-[0.15em]">BTC 24H</span>
-                                <span id="moodChange" class="font-num text-sm font-bold text-gray-300">--</span>
-                            </div>
-                            <div class="mood-meter relative h-1.5 rounded-full">
-                                <div id="moodMarker" class="absolute -top-1 w-3.5 h-3.5 -ml-[7px] rounded-full bg-white border-2 border-dark shadow-[0_0_8px_rgba(255,255,255,0.6)]" style="left:50%"></div>
-                            </div>
-                            <div class="flex justify-between text-[9px] text-gray-600 mt-1.5 font-num"><span>-10%</span><span>0</span><span>+10%</span></div>
                         </div>
                     </div>
                 </div>
@@ -936,23 +885,7 @@ function renderSummary() {
     renderMood();
 }
 
-// --- 3D Mascot Mood (น้องบิต) ---
-// อารมณ์ของมาสคอตอิงจาก % เปลี่ยนแปลง 24 ชม. ของ BTC ส่วนฉาก 3D อยู่ใน module script ด้านล่าง
-const MOOD_ORDER = ['moon', 'happy', 'neutral', 'sad', 'panic'];
-const MOOD_INFO = {
-    moon:    { emoji: '🚀', label: 'To the Moon', title: 'ขึ้นแรงจนหัวหมุน!', glow: 'rgba(245,208,97,0.30)', color: 'text-gold-400',
-               lines: ['ขึ้นแรงขนาดนี้ อย่าเพิ่งเขียนใบลาออกนะคะเบียร์ 🚀', 'กราฟเขียวจนตาลาย น้องบิตขอสวมมงกุฎให้สมฐานะราชาแป๊บค่ะ 👑', 'วันนี้ใครๆ ก็เป็นเซียนค่ะ... เดี๋ยวก็รู้ว่าใครแค่ฟลุ๊ค', 'ดอยเก่ายังไม่ทันลง ดอยใหม่ก็มาแล้วค่ะ'] },
-    happy:   { emoji: '😊', label: 'Bullish', title: 'เขียวกำลังดี ยิ้มได้', glow: 'rgba(76,175,80,0.22)', color: 'text-success',
-               lines: ['เขียวนิดๆ พอให้ยิ้มได้ แต่อย่าเพิ่งไปอวดใครนะคะ', 'DCA ต่อไปค่ะ อย่าเพิ่งเหลิง', 'พอร์ตยิ้ม เจ้าของพอร์ตก็ยิ้ม แต่เงินเดือนยังเท่าเดิมนะคะ', 'ขึ้นแค่นี้อย่าเพิ่งซื้อไล่ราคานะคะ ใจเย็นๆ'] },
-    neutral: { emoji: '😐', label: 'Sideways', title: 'นิ่ง... นิ่งมาก', glow: 'rgba(156,163,175,0.16)', color: 'text-gray-300',
-               lines: ['นิ่งยิ่งกว่าเงินเดือนที่ขึ้นปีละครั้งอีกค่ะ', 'ไซด์เวย์แบบนี้ ไปทำงานจริงๆ บ้างเถอะค่ะ', 'ไม่ขึ้นไม่ลง เหมือนชีวิตวัยทำงานเป๊ะเลยค่ะ 😐', 'ตลาดหลับ เราก็ DCA เงียบๆ ไปค่ะ'] },
-    sad:     { emoji: '🥲', label: 'Bearish', title: 'แดงนิดหน่อย อย่าเพิ่งร้อง', glow: 'rgba(96,165,250,0.18)', color: 'text-orange-400',
-               lines: ['แดงนิดหน่อย ถือว่าลดราคาให้ซื้อเพิ่มละกันค่ะ', 'อย่าเพิ่งร้องค่ะ... เก็บน้ำตาไว้ตอนลง 50% ทีเดียว 🥲', 'DCA มีไว้สำหรับวันแบบนี้แหละค่ะ เลิกเปิดดูทุกห้านาทีได้แล้ว', 'ลงแค่นี้ไม่ตายหรอกค่ะ แต่ใจน้องบิตห่อเหี่ยวเลย'] },
-    panic:   { emoji: '😱', label: 'Panic', title: 'ดอยถล่ม! ตั้งสติก่อน', glow: 'rgba(255,77,77,0.28)', color: 'text-danger',
-               lines: ['ดอยถล่มค่ะ! ใครบอกว่าใจเพชร ออกมาคุยกันหน่อย 😱', 'ปิดแอปแล้วไปนอนเถอะค่ะ เชื่อน้องบิต', 'คนกล้าซื้อตอนนี้คือเศรษฐีในอนาคตค่ะ... หรือไม่ก็คนดอยรุ่นใหม่', 'อย่ากดขายตอนตกใจนะคะ เดี๋ยวน้องบิตหัวเราะใส่'] }
-};
-let moodPreview = null, moodPreviewTimer = null, lastMoodKey = null, lastLineIdx = -1;
-
+// --- อารมณ์ตลาด (ใช้เปลี่ยนสีฉากหลัง 3D ตาม % เปลี่ยนแปลง 24 ชม.) ---
 function getMoodKey(change) {
     if (!isFinite(change)) return 'neutral';
     if (change >= 5) return 'moon';
@@ -962,62 +895,12 @@ function getMoodKey(change) {
     return 'neutral';
 }
 
-function pickLine(key) {
-    const lines = MOOD_INFO[key].lines;
-    let i = Math.floor(Math.random() * lines.length);
-    if (lines.length > 1 && i === lastLineIdx) i = (i + 1) % lines.length;
-    lastLineIdx = i;
-    return lines[i];
-}
-
-function setSpeech(text) {
-    const el = document.getElementById('moodSpeech');
-    el.textContent = text;
-    el.classList.remove('speech-pop'); void el.offsetWidth; el.classList.add('speech-pop');
-}
-
 function renderMood() {
-    const realChange = Number(btcPriceData.change);
-    const hasPrice = btcPriceData.price > 0 && isFinite(realChange);
-    const key = moodPreview || (hasPrice ? getMoodKey(realChange) : 'neutral');
-    const info = MOOD_INFO[key];
-
-    document.getElementById('moodEmoji').textContent = info.emoji;
-    document.getElementById('moodLabel').textContent = moodPreview ? `${info.label} · Preview` : info.label;
-    document.getElementById('moodTitle').textContent = info.title;
-    document.getElementById('mascotStage').style.setProperty('--mood-glow', info.glow);
-
-    const chEl = document.getElementById('moodChange');
-    chEl.textContent = hasPrice ? `${realChange >= 0 ? '+' : ''}${realChange.toFixed(2)}%` : '--';
-    chEl.className = `font-num text-sm font-bold ${hasPrice ? (realChange >= 0 ? 'text-success' : 'text-danger') : 'text-gray-300'}`;
-    const meterPos = hasPrice ? Math.max(0, Math.min(100, 50 + realChange * 5)) : 50;
-    document.getElementById('moodMarker').style.left = `${meterPos}%`;
-
-    if (key !== lastMoodKey) { lastMoodKey = key; setSpeech(pickLine(key)); }
-    pushMascotState({ mood: key });
+    const change = Number(btcPriceData.change);
+    const key = btcPriceData.price > 0 && isFinite(change) ? getMoodKey(change) : 'neutral';
+    window.__btcMood = key;
+    document.dispatchEvent(new CustomEvent('btc-mood', { detail: key }));
 }
-
-// ส่งสถานะให้ฉาก 3D (module อาจโหลดเสร็จทีหลัง จึงเก็บค่าล่าสุดไว้ที่ window ด้วย)
-function pushMascotState(patch) {
-    window.__btcMascot = { ...(window.__btcMascot || {}), ...patch };
-    document.dispatchEvent(new CustomEvent('btc-mascot', { detail: window.__btcMascot }));
-}
-
-document.getElementById('moodDemoBtn').addEventListener('click', () => {
-    const cur = moodPreview || lastMoodKey || 'neutral';
-    moodPreview = MOOD_ORDER[(MOOD_ORDER.indexOf(cur) + 1) % MOOD_ORDER.length];
-    document.getElementById('moodDemoText').textContent = 'Live in 8s';
-    clearTimeout(moodPreviewTimer);
-    moodPreviewTimer = setTimeout(() => {
-        moodPreview = null;
-        document.getElementById('moodDemoText').textContent = 'Preview';
-        renderMood();
-    }, 8000);
-    renderMood();
-});
-
-// แตะมาสคอต -> เปลี่ยนคำพูด (ตัวกระโดดจัดการใน module 3D)
-document.addEventListener('mascot-poke', () => { if (lastMoodKey) setSpeech(pickLine(lastMoodKey)); });
 
 // --- Goal & Badges ---
 function renderGoal() {
@@ -1025,7 +908,6 @@ function renderGoal() {
     const percent = btcGoal > 0 ? (s.totalBTC / btcGoal) * 100 : 0;
     document.getElementById('goalProgressBar').style.width = `${Math.min(percent, 100)}%`;
     document.getElementById('goalProgressText').textContent = isPrivacyMode ? `*** / *** BTC (***%)` : `${s.totalBTC.toFixed(4)} / ${btcGoal} BTC (${percent.toFixed(2)}%)`;
-    pushMascotState({ goalPct: percent });
 }
 
 const badgesConfig = [
@@ -1303,7 +1185,7 @@ async function initializeApp() {
     
     document.getElementById('date').valueAsDate = new Date();
     fetchBlockHeight(); setInterval(fetchBlockHeight, 60000);
-    // อัปเดตราคาเงียบๆ ทุก 60 วินาที ให้อารมณ์น้องบิตตามตลาดจริง (ข้ามตอนแท็บถูกซ่อน)
+    // อัปเดตราคาเงียบๆ ทุก 60 วินาที ให้สีฉากหลังตามตลาดจริง (ข้ามตอนแท็บถูกซ่อน)
     setInterval(async () => {
         if (document.visibilityState !== 'visible' || !isDataLoaded) return;
         try {
@@ -1343,7 +1225,7 @@ function exportToCSV() {
 </script>
 
 <!-- ================= 3D LAYER (three.js) =================
-     แยกเป็น module: ถ้าโหลด three.js ไม่ได้หรือเครื่องไม่รองรับ WebGL หน้าเว็บยังใช้งานได้ปกติ (โชว์อีโมจิแทน) -->
+     แยกเป็น module: ถ้าโหลด three.js ไม่ได้หรือเครื่องไม่รองรับ WebGL หน้าเว็บยังใช้งานได้ปกติ  -->
 <script type="module">
 import * as THREE from 'three';
 
@@ -1375,12 +1257,6 @@ const dotTexture = canvasTexture(64, 64, (g, s) => {
     g.fillStyle = gr; g.fillRect(0, 0, s, s);
 });
 
-const shadowTexture = canvasTexture(128, 128, (g, s) => {
-    const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, s, s);
-});
-
 // หน้าเหรียญทอง (วาดสัญลักษณ์ ₿ เองด้วย B + ขีด เพื่อไม่ต้องพึ่งฟอนต์ที่มีอักษร ₿)
 function coinFaceTexture(withSymbol) {
     return canvasTexture(512, 512, (g, s) => {
@@ -1404,571 +1280,6 @@ function coinFaceTexture(withSymbol) {
             g.restore();
         }
     });
-}
-
-// Environment map แบบเบาๆ ให้วัสดุโลหะทองมีแสงสะท้อน (ไม่ต้องโหลด HDR)
-function makeEnvironment(renderer) {
-    const tex = canvasTexture(256, 128, (g, w, h) => {
-        const gr = g.createLinearGradient(0, 0, 0, h);
-        gr.addColorStop(0, '#fff6dc'); gr.addColorStop(0.45, '#8a7448'); gr.addColorStop(0.6, '#2a2418'); gr.addColorStop(1, '#07090d');
-        g.fillStyle = gr; g.fillRect(0, 0, w, h);
-        g.fillStyle = 'rgba(255,255,255,0.9)';
-        g.fillRect(w * 0.12, h * 0.12, w * 0.14, h * 0.16); g.fillRect(w * 0.62, h * 0.08, w * 0.2, h * 0.12);
-    });
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromEquirectangular(tex).texture;
-    tex.dispose(); pmrem.dispose();
-    return env;
-}
-
-// ค่าพารามิเตอร์อารมณ์ของตัวละคร (ฝั่งข้อความอยู่ใน MOOD_INFO ของ script หลัก)
-const MOODS = {
-    moon:    { bounce: 0.24, speed: 7.5, wiggle: 0.12, step: 0.1,  armR: 2.7,  armL: 2.7,  wave: 0.35, mouth: 'grin',  rim: 0xffcf4d, particles: 'confetti' },
-    happy:   { bounce: 0.1,  speed: 4.6, wiggle: 0.1,  step: 0.07, armR: 1.4,  armL: 0.2,  wave: 0.9,  mouth: 'big',   rim: 0x63e07f, particles: 'sparkle' },
-    neutral: { bounce: 0.025,speed: 1.8, wiggle: 0.04, step: 0.02, armR: 0.12, armL: 0.12, wave: 0,    mouth: 'smile', rim: 0xc3c9d4, particles: 'dust' },
-    sad:     { bounce: 0.006,speed: 1.0, wiggle: 0.015,step: 0,    armR: 0.04, armL: 0.04, wave: 0,    mouth: 'frown', rim: 0x5b9cff, particles: 'rain',  cloud: 0x8e98a8, droop: 0.22 },
-    panic:   { bounce: 0.045,speed: 15,  wiggle: 0.03, step: 0.05, armR: 2.55, armL: 2.55, wave: 0.15, mouth: 'o',     rim: 0xff4646, particles: 'storm', cloud: 0x3f4552, sweat: true, shake: 0.035, flash: true },
-};
-
-// ---------------------------------------------------------------- MASCOT
-function initMascot() {
-    const stage = document.getElementById('mascotStage');
-    const canvas = document.getElementById('mascotCanvas');
-    const renderer = makeRenderer(canvas);
-    const scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer);
-
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-    const LOOK = new THREE.Vector3(0.25, 0.55, 0);
-    const GROUND = -1.17;
-
-    // Lights
-    scene.add(new THREE.HemisphereLight(0xfff3d6, 0x4a3a50, 0.85));
-    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 5); scene.add(key);
-    const rim = new THREE.DirectionalLight(0xc3c9d4, 1.4); rim.position.set(-4, 2.5, -3); scene.add(rim);
-    const fill = new THREE.PointLight(0xfff0e6, 2, 8); fill.position.set(1.5, 0.5, 3); scene.add(fill);
-    const flash = new THREE.PointLight(0xdfe8ff, 0, 12); flash.position.set(-0.3, 2.6, 1.5); scene.add(flash);
-
-    // Materials: ผิวเนียนแบบฟิกเกอร์ไวนิล (ชิบิ)
-    const gold = new THREE.MeshStandardMaterial({ color: 0xE2B850, metalness: 0.9, roughness: 0.28 });
-    const coinFace = new THREE.MeshStandardMaterial({ map: coinFaceTexture(true), metalness: 0.55, roughness: 0.38 });
-    const skin = new THREE.MeshPhysicalMaterial({ color: 0xf6c9a4, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: 0xffd2b8 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3a2417, roughness: 0.45, metalness: 0.05 });
-    const jersey = new THREE.MeshStandardMaterial({ color: 0xffd927, roughness: 0.55 });
-    const trimBlue = new THREE.MeshStandardMaterial({ color: 0x1f4fbf, roughness: 0.5 });
-    const trimGreen = new THREE.MeshStandardMaterial({ color: 0x1d9a48, roughness: 0.5 });
-    const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1d2a5c, roughness: 0.6 });
-    const sockMat = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.8 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xff6b3d, roughness: 0.45 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.6 });
-    const dropMat = new THREE.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.05, transparent: true, opacity: 0.85 });
-    const lathe = (pts, mat, sz = 0.85) => {
-        const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 48), mat);
-        m.scale.z = sz; return m;
-    };
-
-    // สัดส่วนชิบิ: หัวใหญ่ ~ ครึ่งหนึ่งของความสูงทั้งตัว
-    const S_BOT = 1.42;
-    const bot = new THREE.Group(); bot.scale.setScalar(S_BOT); scene.add(bot);   // ตำแหน่ง/กระโดด
-    const body = new THREE.Group(); bot.add(body);                             // ดุ๊กดิ๊ก/เอียงตามอารมณ์
-
-    // ---- ลำตัวป้อมๆ: เสื้อบอลเหลือง + กางเกงขาสั้นกรมท่า ----
-    body.add(lathe([[0.001, -0.36], [0.25, -0.36], [0.285, -0.26], [0.295, -0.12], [0.28, 0.02], [0.23, 0.12], [0.13, 0.18], [0.001, 0.19]], jersey));
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 10, 36), trimGreen); collar.rotation.x = Math.PI / 2 - 0.1; collar.position.y = 0.165; collar.scale.y = 0.85; body.add(collar);
-    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.016, 32), [gold, coinFace, coinFace]);   // เหรียญ ₿ ติดอก
-    badge.rotation.set(Math.PI / 2 - 0.12, 0, 0); badge.position.set(0, -0.06, 0.252); body.add(badge);
-    body.add(lathe([[0.001, -0.47], [0.2, -0.47], [0.3, -0.45], [0.302, -0.32], [0.292, -0.24], [0.001, -0.24]], shortsMat, 0.88));
-    [-1, 1].forEach(s => {   // แถบข้างกางเกง
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.2, 0.05), trimGreen); st.position.set(s * 0.298, -0.355, 0); body.add(st);
-    });
-
-    // ---- ขาสั้น + รองเท้าผ้าใบบวมๆ ----
-    const LEG_Y = -0.44;
-    const legs = [-0.13, 0.13].map(x => {
-        const g = new THREE.Group(); g.position.set(x, LEG_Y, 0);
-        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.08, 6, 16), skin); leg.position.y = -0.06;
-        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.07, 0.07, 20), sockMat); sock.position.y = -0.14;
-        const shoe = new THREE.Group(); shoe.position.set(0, -0.2, 0.04);
-        const up = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.11, 8, 18), shoeMat); up.rotation.x = Math.PI / 2; up.scale.set(1.05, 1, 0.82);
-        const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.115, 4, 18), soleMat); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1.03, 0.3); sole.position.y = -0.058;
-        shoe.add(up, sole);
-        g.add(leg, sock, shoe); body.add(g); return g;
-    });
-    const BOT_BASE_Y = GROUND + 0.72 * S_BOT;
-
-    // ---- แขนสั้นป้อม + มือกลมแบบตุ๊กตา ----
-    const arms = [-1, 1].map(side => {
-        const pivot = new THREE.Group(); pivot.position.set(side * 0.265, 0.07, 0);
-        const sleeve = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), jersey); sleeve.scale.set(1, 1.1, 1); sleeve.position.y = -0.03;
-        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.014, 8, 24), trimBlue); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.1;
-        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.1, 6, 14), skin); arm.position.y = -0.16;
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 18, 14), skin); hand.position.y = -0.25;
-        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skin); thumb.position.set(-side * 0.045, -0.225, 0.035);
-        pivot.add(sleeve, cuff, arm, hand, thumb);
-        body.add(pivot); return pivot;
-    });
-
-    // ---- หัวโต ----
-    const HR = 0.53, HSX = 1.06, HSY = 0.95, HSZ = 0.98;
-    const head = new THREE.Group(); head.position.y = 0.66; body.add(head);
-    const headMesh = (() => {
-        const g = new THREE.SphereGeometry(HR, 64, 48), p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-            const ux = p.getX(i) / HR, uy = p.getY(i) / HR, uz = p.getZ(i) / HR;
-            let x = ux * HR * HSX, y = uy * HR * HSY, z = uz * HR * HSZ;
-            if (uy < 0) { const k = Math.pow(-uy, 1.5); x *= 1 + 0.05 * k; z *= 1 + 0.03 * k * Math.max(0, uz); y *= 1 - 0.06 * k; }   // แก้มยุ้ย คางมน
-            p.setXYZ(i, x, y, z);
-        }
-        g.computeVertexNormals();
-        return new THREE.Mesh(g, skin);
-    })();
-    // หาความลึกผิวหน้าด้วย raycast เพื่อแปะตา/ปาก/แก้มให้แนบหน้าพอดี
-    const ray = new THREE.Raycaster(), rayDir = new THREE.Vector3(0, 0, -1), rayO = new THREE.Vector3();
-    const surfMesh = new THREE.Mesh(headMesh.geometry); surfMesh.updateMatrixWorld();   // สำเนาไม่มี parent = พิกัดเฉพาะของหัว
-    const surf = (x, y) => { rayO.set(x, y, 2); ray.set(rayO, rayDir); const h = ray.intersectObject(surfMesh)[0]; return h ? h.point.z : 0; };
-    head.add(headMesh);
-    function facePatch(cx, cy, w, h, mat, lift = 0.006, flipU = false) {
-        const g = new THREE.PlaneGeometry(w, h, 6, 6), p = g.attributes.position, uv = g.attributes.uv;
-        for (let i = 0; i < p.count; i++) { const x = cx + p.getX(i), y = cy + p.getY(i); p.setXYZ(i, x, y, surf(x, y) + lift); if (flipU) uv.setX(i, 1 - uv.getX(i)); }
-        g.computeVertexNormals();
-        const m = new THREE.Mesh(g, mat); m.renderOrder = 2; head.add(m); return m;
-    }
-    // หู
-    [-1, 1].forEach(s => {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 14), skin); ear.scale.set(0.5, 1, 0.8);
-        ear.position.set(s * HR * HSX * 0.97, -0.05, -0.02); head.add(ear);
-    });
-    const noseBump = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), skin); noseBump.position.set(0, -0.12, surf(0, -0.12) - 0.004); noseBump.scale.set(1.3, 0.9, 1); head.add(noseBump);
-
-    // ---- ตาโตแบบอนิเมะ: วาดด้วย canvas แล้วสลับ texture ตามอารมณ์ (คิ้วรวมอยู่ใน texture) ----
-    const EYE = { w: 0.25, h: 0.34, x: 0.2, y: -0.01 };
-    const faceTex = (w, h, draw) => { const t = canvasTexture(w, h, draw); t.anisotropy = 4; return t; };
-    // brow: [ความสูงหัวคิ้ว(ด้านใน), ความสูงหางคิ้ว] เป็นพิกเซลจากบน, ค่าน้อย = สูง
-    const BROWS = { neutral: [62, 64], happy: [48, 54], moon: [36, 46], sad: [40, 78], panic: [26, 40] };
-    function eyeTexture(kind, brow) {
-        return faceTex(256, 348, (g, W) => {
-            const cx = 128, cy = 222, rx = 74, ry = 100;
-            // คิ้ว (ด้านซ้ายของ texture = หัวคิ้ว ฝั่งจมูก)
-            g.strokeStyle = '#3a2417'; g.lineCap = 'round'; g.lineWidth = 16;
-            g.beginPath(); g.moveTo(58, brow[0]); g.quadraticCurveTo(128, Math.min(brow[0], brow[1]) - 14, 200, brow[1]); g.stroke();
-            if (kind === 'closed' || kind === 'arc') {
-                g.lineWidth = 15; g.strokeStyle = '#2b1709';
-                g.beginPath();
-                if (kind === 'arc') { g.moveTo(cx - 66, cy + 26); g.quadraticCurveTo(cx, cy - 84, cx + 66, cy + 26); }   // ตายิ้ม ^ ^
-                else { g.moveTo(cx - 70, cy + 6); g.quadraticCurveTo(cx, cy + 46, cx + 70, cy + 6); }                   // หลับตา
-                g.stroke(); return;
-            }
-            const ell = (r1, r2, yy = cy) => { g.beginPath(); g.ellipse(cx, yy, r1, r2, 0, 0, Math.PI * 2); };
-            if (kind === 'shock') {   // ตกใจ: ตาขาวรูม่านตาหด
-                ell(rx, ry); g.fillStyle = '#fffdf8'; g.fill(); g.lineWidth = 10; g.strokeStyle = '#2b1709'; g.stroke();
-                ell(20, 26, cy + 6); g.fillStyle = '#1a0f08'; g.fill();
-                g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - 6, cy - 2, 6, 0, Math.PI * 2); g.fill();
-                return;
-            }
-            ell(rx, ry); g.fillStyle = '#2b1709'; g.fill();
-            const ir = g.createLinearGradient(0, cy - ry, 0, cy + ry);
-            if (kind === 'star') { ir.addColorStop(0, '#7a4a07'); ir.addColorStop(1, '#ffcf3d'); }
-            else { ir.addColorStop(0, '#3b200e'); ir.addColorStop(0.55, '#8a5320'); ir.addColorStop(1, '#e0a142'); }
-            ell(rx - 10, ry - 10, cy + 3); g.fillStyle = ir; g.fill();
-            if (kind === 'star') {   // ตาเป็นดาว (To the Moon)
-                g.fillStyle = '#fff6c4'; g.beginPath();
-                for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 22 : 54; g.lineTo(cx + Math.cos(a) * r, cy + 10 + Math.sin(a) * r); }
-                g.closePath(); g.fill();
-            } else {
-                ell(34, 46, cy + 10); g.fillStyle = '#1a0d05'; g.fill();
-            }
-            if (kind === 'teary') {   // น้ำตาคลอ
-                g.save(); ell(rx - 10, ry - 10, cy + 3); g.clip();
-                const tg = g.createLinearGradient(0, cy + 20, 0, cy + ry); tg.addColorStop(0, 'rgba(140,210,255,0)'); tg.addColorStop(1, 'rgba(140,210,255,0.75)');
-                g.fillStyle = tg; g.fillRect(0, cy, W, ry); g.restore();
-            }
-            g.fillStyle = '#ffffff';   // ประกายตา
-            g.beginPath(); g.ellipse(cx - 26, cy - 40, kind === 'teary' ? 28 : 24, kind === 'teary' ? 32 : 28, -0.4, 0, Math.PI * 2); g.fill();
-            g.beginPath(); g.arc(cx + 28, cy + 44, kind === 'teary' ? 14 : 10, 0, Math.PI * 2); g.fill();
-            g.globalAlpha = 0.5; g.beginPath(); g.arc(cx + 34, cy - 30, 7, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-        });
-    }
-    const EYE_KIND = { neutral: 'normal', happy: 'arc', moon: 'star', sad: 'teary', panic: 'shock' };
-    const eyeTex = {};
-    Object.keys(BROWS).forEach(k => { eyeTex[k] = { open: eyeTexture(EYE_KIND[k], BROWS[k]), closed: eyeTexture('closed', BROWS[k]) }; });
-    const eyeMat = new THREE.MeshStandardMaterial({ map: eyeTex.neutral.open, transparent: true, roughness: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    // ตาขวาของตัวละคร (x+) กลับด้าน texture ให้หัวคิ้วหันเข้าหาจมูก
-    const eyes = [-1, 1].map(s => facePatch(s * EYE.x, EYE.y, EYE.w, EYE.h, eyeMat, 0.006, s < 0));
-
-    // แก้มแดงระเรื่อ
-    const blushMat = new THREE.MeshBasicMaterial({ map: faceTex(128, 80, (g, w, h) => {
-        const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,120,130,0.75)'); gr.addColorStop(1, 'rgba(255,120,130,0)');
-        g.save(); g.scale(1, h / w); g.fillStyle = gr; g.fillRect(0, 0, w, w); g.restore();
-        g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 4; g.lineCap = 'round';
-        [[40, 34], [60, 30], [80, 34]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x + 6, y - 8); g.lineTo(x - 4, y + 10); g.stroke(); });
-    }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
-    const blushes = [-1, 1].map(s => facePatch(s * 0.33, -0.17, 0.17, 0.1, blushMat, 0.004));
-
-    // ปาก: สลับ texture ตามอารมณ์
-    function mouthTexture(kind) {
-        return faceTex(256, 160, (g) => {
-            g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#5a1f1a'; g.lineWidth = 11;
-            const open = (pts, tongue = true, teeth = false) => {
-                g.beginPath(); pts(); g.closePath(); g.fillStyle = '#6e1d22'; g.fill();
-                g.save(); g.clip();
-                if (teeth) { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 256, 54); }
-                if (tongue) { g.fillStyle = '#ff7f8a'; g.beginPath(); g.ellipse(128, 132, 56, 34, 0, 0, Math.PI * 2); g.fill(); }
-                g.restore(); g.stroke();
-            };
-            if (kind === 'smile') { g.beginPath(); g.moveTo(84, 62); g.quadraticCurveTo(128, 104, 172, 62); g.stroke(); }
-            else if (kind === 'frown') { g.beginPath(); g.moveTo(92, 100); g.quadraticCurveTo(128, 62, 164, 100); g.stroke(); }
-            else if (kind === 'big') open(() => { g.moveTo(74, 46); g.quadraticCurveTo(128, 58, 182, 46); g.quadraticCurveTo(176, 150, 128, 150); g.quadraticCurveTo(80, 150, 74, 46); });
-            else if (kind === 'grin') open(() => { g.moveTo(52, 38); g.quadraticCurveTo(128, 52, 204, 38); g.quadraticCurveTo(196, 156, 128, 156); g.quadraticCurveTo(60, 156, 52, 38); }, true, true);
-            else if (kind === 'o') open(() => { g.ellipse(128, 92, 34, 50, 0, 0, Math.PI * 2); }, false);
-        });
-    }
-    const mouthTex = Object.fromEntries(['smile', 'big', 'grin', 'frown', 'o'].map(k => [k, mouthTexture(k)]));
-    const mouthMat = new THREE.MeshStandardMaterial({ map: mouthTex.smile, transparent: true, roughness: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    const mouth = facePatch(0, -0.25, 0.2, 0.125, mouthMat, 0.005);
-
-    // ---- ผมทรงชี้ฟูแบบการ์ตูน: หมวกผม + ปอยหนาๆ (InstancedMesh) ----
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.04, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat); cap.scale.set(HSX, HSY, HSZ); cap.position.y = 0.01; head.add(cap);
-    const capBack = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.035, 48, 24, Math.PI, Math.PI, 0, Math.PI * 0.72), hairMat); capBack.scale.set(HSX, HSY, HSZ); head.add(capBack);
-    {
-        const spikeGeo = new THREE.ConeGeometry(0.105, 0.2, 7); spikeGeo.translate(0, 0.075, 0);
-        const N = 150, spikes = new THREE.InstancedMesh(spikeGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }), N);
-        const shades = [0x3a2417, 0x452c1c, 0x2f1d12, 0x4e3320].map(c => new THREE.Color(c));
-        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), p = new THREE.Vector3(), sc = new THREE.Vector3();
-        let n = 0;
-        const M = 300;
-        for (let i = 0; i < M && n < N; i++) {
-            const y = 1 - (i + 0.5) / M * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-            const ux = Math.cos(a) * r, uz = Math.sin(a) * r;
-            const front = uz > 0.3;
-            if (y < (front ? 0.5 : uz < -0.2 ? -0.42 : 0.08)) continue;
-            p.set(ux * HR * HSX, y * HR * HSY + 0.01, uz * HR * HSZ);
-            if (front && y < 0.78) d.set(ux * 0.25, -0.7, uz + 0.35);    // หน้าม้าปัดลง
-            else if (y < 0.5) d.set(ux * 0.5, -0.75, uz * 0.5);            // ข้าง/ท้ายทอยชี้ลง
-            else d.set(ux * 0.8, y + 0.7, uz * 0.8);                       // กลางหัวชี้ฟูขึ้น
-            d.normalize(); d.x += (Math.random() - 0.5) * 0.35; d.z += (Math.random() - 0.5) * 0.35; d.normalize();
-            q.setFromUnitVectors(up, d);
-            const s = 0.75 + Math.random() * 0.45, len = front && y < 0.78 ? 0.8 : y < 0.5 ? 0.6 : 0.6 + Math.random() * 0.4;
-            sc.set(s, s * len, s);
-            m4.compose(p, q, sc); spikes.setMatrixAt(n, m4); spikes.setColorAt(n, shades[(Math.random() * shades.length) | 0]); n++;
-        }
-        spikes.count = n; head.add(spikes);
-        // ปอยผมชี้โด่ (ahoge)
-        const ahoge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.03, 0.1, 0.02), new THREE.Vector3(0.1, 0.17, 0.05), new THREE.Vector3(0.16, 0.14, 0.06)]), 16, 0.02, 8), hairMat);
-        ahoge.position.set(0, HR * HSY * 0.98, 0.02); head.add(ahoge);
-    }
-
-    // เหงื่อกระเด็น (ตอน Panic) + น้ำตาไหล (ตอน Sad)
-    const dropGeo = new THREE.SphereGeometry(0.04, 14, 10);
-    const sweats = [0, 1, 2].map(i => {
-        const d = new THREE.Mesh(dropGeo, dropMat); d.scale.set(0.9, 1.3, 0.9); d.visible = false; d.userData = { t: i / 3, side: i % 2 ? 1 : -1 }; head.add(d); return d;
-    });
-    const tears = [-1, 1].map((s, i) => {
-        const d = new THREE.Mesh(dropGeo, dropMat); d.scale.set(0.55, 0.8, 0.55); d.visible = false; d.userData = { t: i * 0.5, side: s }; head.add(d); return d;
-    });
-    let lastFaceKey = '';
-
-    // เงาจริง: เงาตกพื้น + เงาบนตัวเอง (หัวทับคอ แขนทับลำตัว)
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-    Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 3, bottom: -2.2, near: 0.5, far: 20 }); key.shadow.camera.updateProjectionMatrix();
-    bot.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
-    const groundShadow = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.ShadowMaterial({ opacity: 0.32 }));
-    groundShadow.rotation.x = -Math.PI / 2; groundShadow.position.y = GROUND + 0.001; groundShadow.receiveShadow = true; scene.add(groundShadow);
-
-    // เมฆฝน + ฟ้าผ่า
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0x8e98a8, roughness: 1 });
-    const cloud = new THREE.Group();
-    [[0, 0, 0, 0.42], [-0.45, -0.08, 0, 0.32], [0.45, -0.06, 0, 0.34], [-0.2, 0.18, -0.1, 0.32], [0.22, 0.2, -0.05, 0.3]].forEach(([x, y, z, r]) => {
-        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), cloudMat); s.position.set(x, y, z); cloud.add(s);
-    });
-    cloud.scale.setScalar(0.001); cloud.visible = false; scene.add(cloud);
-    const boltShape = new THREE.Shape();
-    [[0, 0], [0.16, 0], [0.04, -0.32], [0.18, -0.32], [-0.08, -0.85], [0, -0.42], [-0.13, -0.42]].forEach(([x, y], i) => i ? boltShape.lineTo(x, y) : boltShape.moveTo(x, y));
-    const bolt = new THREE.Mesh(new THREE.ShapeGeometry(boltShape), new THREE.MeshBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0 }));
-    bolt.position.set(0.3, -0.2, 0.3); cloud.add(bolt);
-
-    // เงาบนพื้น
-    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false });
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), shadowMat);
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = GROUND; scene.add(shadow);
-
-    // กองเหรียญ = ความคืบหน้าเป้าหมาย (10% ต่อเหรียญ)
-    const stack = new THREE.Group(); stack.position.set(1.75, GROUND, -0.25); scene.add(stack);
-    const stackShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.8), shadowMat); stackShadow.rotation.x = -Math.PI / 2; stackShadow.position.y = 0.002; stackShadow.visible = false; stack.add(stackShadow);
-    const stackGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.08, 48);
-    const stackFace = coinFace;
-    const stackCoins = [];
-    let goalFull = false;
-    function setGoal(pct) {
-        const want = pct == null || !isFinite(pct) || pct <= 0 ? 0 : Math.max(1, Math.min(10, Math.ceil(pct / 10)));
-        goalFull = isFinite(pct) && pct >= 100;
-        while (stackCoins.length < want) {
-            const i = stackCoins.length;
-            const m = new THREE.Mesh(stackGeo, [gold, stackFace, stackFace]);
-            m.userData = { ty: 0.045 + i * 0.087, vy: 0 };
-            m.position.set((Math.random() - 0.5) * 0.07, m.userData.ty + 2.4 + i * 0.15, (Math.random() - 0.5) * 0.07);
-            m.rotation.y = Math.random() * Math.PI * 2;
-            stack.add(m); stackCoins.push(m);
-        }
-        while (stackCoins.length > want) stack.remove(stackCoins.pop());
-        stackShadow.visible = want > 0;
-    }
-
-    // อนุภาค: คอนเฟตตี / ประกาย / ฝุ่น / ฝน / พายุ
-    const P_MAX = 240;
-    const pPos = new Float32Array(P_MAX * 3), pCol = new Float32Array(P_MAX * 3), pVel = new Float32Array(P_MAX * 3);
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-    const pMat = new THREE.PointsMaterial({ size: 0.1, map: dotTexture, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    const points = new THREE.Points(pGeo, pMat); scene.add(points);
-    const PCFG = {
-        confetti: { n: 170, size: 0.14, colors: [0xffd54f, 0x63e07f, 0xff7ab6, 0x6ad6ff, 0xffffff] },
-        sparkle:  { n: 80,  size: 0.1,  colors: [0xffe08a, 0xffffff, 0x9cf0ae] },
-        dust:     { n: 45,  size: 0.07, colors: [0xbfae80, 0x8d93a0] },
-        rain:     { n: 150, size: 0.06, colors: [0x7fb8ff, 0xa9d1ff] },
-        storm:    { n: 240, size: 0.07, colors: [0x7fa8ff, 0xd8e6ff, 0x5b7fd6] },
-    };
-    let pMode = 'dust';
-    const tmpC = new THREE.Color();
-    function spawn(i, initial) {
-        const cfg = PCFG[pMode], i3 = i * 3;
-        tmpC.setHex(cfg.colors[(Math.random() * cfg.colors.length) | 0]);
-        pCol[i3] = tmpC.r; pCol[i3 + 1] = tmpC.g; pCol[i3 + 2] = tmpC.b;
-        const cx = bot.position.x;
-        if (pMode === 'rain' || pMode === 'storm') {
-            const spread = pMode === 'storm' ? 1.5 : 0.75;
-            pPos[i3] = cx + (Math.random() - 0.5) * spread * 2; pPos[i3 + 1] = initial ? lerp(GROUND, 1.9, Math.random()) : 1.95; pPos[i3 + 2] = (Math.random() - 0.5) * 0.8;
-            pVel[i3] = pMode === 'storm' ? -0.8 : 0; pVel[i3 + 1] = -(pMode === 'storm' ? 6 + Math.random() * 2 : 3.5 + Math.random()); pVel[i3 + 2] = 0;
-        } else {
-            pPos[i3] = (Math.random() - 0.5) * 6; pPos[i3 + 1] = initial ? lerp(GROUND, 2.2, Math.random()) : GROUND + Math.random() * 0.3; pPos[i3 + 2] = (Math.random() - 0.5) * 2 - 0.3;
-            const up = pMode === 'confetti' ? 1.6 + Math.random() * 1.8 : pMode === 'sparkle' ? 0.5 + Math.random() * 0.7 : 0.12 + Math.random() * 0.15;
-            pVel[i3] = (Math.random() - 0.5) * (pMode === 'confetti' ? 1.2 : 0.3); pVel[i3 + 1] = up; pVel[i3 + 2] = 0;
-        }
-    }
-    function setParticles(mode) {
-        pMode = mode;
-        const n = Math.round(PCFG[mode].n * (reduceMotion ? 0.3 : 1));
-        for (let i = 0; i < n; i++) spawn(i, true);
-        pGeo.setDrawRange(0, n);
-        pGeo.attributes.color.needsUpdate = true;
-        pMat.size = PCFG[mode].size;
-    }
-    function updateParticles(dt, t) {
-        const n = pGeo.drawRange.count, wet = pMode === 'rain' || pMode === 'storm';
-        for (let i = 0; i < n; i++) {
-            const i3 = i * 3;
-            pPos[i3] += pVel[i3] * dt * motion; pPos[i3 + 1] += pVel[i3 + 1] * dt * motion;
-            if (pMode === 'confetti') { pVel[i3 + 1] -= 0.9 * dt; pPos[i3] += Math.sin(t * 3 + i) * 0.004; }
-            if (pMode === 'dust' || pMode === 'sparkle') pPos[i3] += Math.sin(t * 0.8 + i) * 0.002;
-            const out = wet ? pPos[i3 + 1] < GROUND : (pPos[i3 + 1] > 2.4 || (pMode === 'confetti' && pVel[i3 + 1] < -1.2 && pPos[i3 + 1] < GROUND));
-            if (out) spawn(i, false);
-        }
-        pGeo.attributes.position.needsUpdate = true;
-        if (pMode !== 'dust') pGeo.attributes.color.needsUpdate = true;
-    }
-
-    // ---------- สถานะ & การเปลี่ยนอารมณ์ ----------
-    const cur = { bounce: 0.03, speed: 1.6, wiggle: 0.05, step: 0, armR: 0.3, armL: 0.25, wave: 0, droop: 0, shake: 0, cloud: 0 };
-    let mood = null, target = MOODS.neutral, moodT = 0, phase = 0;
-    const rimTarget = new THREE.Color(target.rim), cloudTarget = new THREE.Color(0x8e98a8);
-    function setMood(key) {
-        if (!MOODS[key] || key === mood) return;
-        mood = key; target = MOODS[key]; moodT = 0;
-        lastFaceKey = '';
-        rimTarget.setHex(target.rim);
-        if (target.cloud) { cloudTarget.setHex(target.cloud); cloud.visible = true; }
-        sweats.forEach(d => d.visible = !!target.sweat);
-        setParticles(target.particles);
-    }
-
-    // มองตามเมาส์/นิ้ว
-    const gaze = new THREE.Vector2(), gazeTarget = new THREE.Vector2();
-    window.addEventListener('pointermove', e => {
-        const r = canvas.getBoundingClientRect();
-        gazeTarget.set(
-            THREE.MathUtils.clamp(((e.clientX - r.left) / r.width) * 2 - 1.3, -1, 1),
-            THREE.MathUtils.clamp(-(((e.clientY - r.top) / r.height) * 2 - 1), -1, 1)
-        );
-    }, { passive: true });
-
-    // แตะ = กระโดดหมุนตัว (ใช้ click เพื่อไม่ชนกับการเลื่อนหน้าจอบนมือถือ)
-    let jumpT = -1;
-    canvas.addEventListener('click', () => {
-        if (jumpT >= 0) return;
-        jumpT = 0;
-        for (let i = 0; i < Math.min(20, pGeo.drawRange.count); i++) {
-            const i3 = i * 3; pPos[i3] = bot.position.x + (Math.random() - 0.5); pPos[i3 + 1] = GROUND + 0.2; pVel[i3 + 1] = 2 + Math.random() * 2;
-        }
-        document.dispatchEvent(new CustomEvent('mascot-poke'));
-    });
-
-    let blinkAt = 2, blinkT = -1, flashCD = 2;
-
-    function resize() {
-        const w = stage.clientWidth, h = stage.clientHeight;
-        if (!w || !h) return;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const dist = Math.max(1.85 / tanV, 2.35 / (tanV * camera.aspect));
-        camera.position.set(LOOK.x, LOOK.y + 0.75, dist);
-        camera.lookAt(LOOK);
-        camera.updateProjectionMatrix();
-    }
-    new ResizeObserver(resize).observe(stage);
-    resize();
-
-    function update(dt, t) {
-        moodT += dt;
-        const k = damp(dt, 5);
-        for (const p of ['bounce', 'speed', 'wiggle', 'step', 'armR', 'armL', 'wave']) cur[p] = lerp(cur[p], target[p] || 0, k);
-        cur.droop = lerp(cur.droop, target.droop || 0, k);
-        cur.shake = lerp(cur.shake, target.shake || 0, k);
-        cur.cloud = lerp(cur.cloud, target.cloud ? 1 : 0, damp(dt, 4));
-        rim.color.lerp(rimTarget, k);
-        cloudMat.color.lerp(cloudTarget, k);
-
-        phase += dt * cur.speed * motion;
-        gaze.lerp(gazeTarget, damp(dt, 6));
-
-        // ตำแหน่ง: ขยับไปซ้ายเมื่อมีกองเหรียญ
-        const baseX = stackCoins.length ? 0.05 : 0.3;
-        bot.position.x = lerp(bot.position.x, baseX, damp(dt, 3));
-        const hop = Math.abs(Math.sin(phase)) * cur.bounce;
-        let jumpY = 0, spin = 0;
-        if (jumpT >= 0) {
-            jumpT += dt / 0.9;
-            const e = Math.min(jumpT, 1);
-            jumpY = Math.sin(Math.PI * e) * 0.5;
-            spin = (1 - Math.pow(1 - e, 3)) * Math.PI * 2;
-            if (jumpT >= 1) jumpT = -1;
-        }
-        bot.position.y = BOT_BASE_Y + hop + jumpY;
-        const shake = cur.shake * motion;
-        bot.position.x += shake ? (Math.random() - 0.5) * shake : 0;
-
-        // ดุ๊กดิ๊ก: โยกซ้ายขวา + เด้ง + ย่ำเท้า
-        const sway = Math.sin(phase) * cur.wiggle;
-        body.rotation.y = gaze.x * 0.3 + Math.sin(t * 0.7) * 0.1 * motion + spin;
-        body.rotation.z = sway;
-        body.rotation.x = cur.droop * 0.25;
-        const squash = 1 - hop * 0.12;
-        body.scale.set(1 + hop * 0.05, squash, 1);
-        legs.forEach((l, i) => { l.position.y = LEG_Y + Math.max(0, Math.sin(phase + i * Math.PI)) * cur.step; l.rotation.z = -sway * 0.8; });
-
-        // หัว: ก้มตอนเศร้า / เงยตอนดีใจ / มองตาม
-        head.rotation.x = lerp(head.rotation.x, cur.droop * 0.55 - gaze.y * 0.15 - (mood === 'moon' ? 0.15 : 0), damp(dt, 5));
-        head.rotation.y = gaze.x * 0.35;
-        head.rotation.z = Math.sin(phase * 0.5) * cur.wiggle * 0.8 + (mood === 'panic' ? Math.sin(t * 28) * 0.05 : 0);
-
-        // ปาก
-        // หน้าตา: ปาก + ตา (กะพริบตาเป็นระยะ ยกเว้นตอนตายิ้ม ^ ^)
-        if (lastFaceKey !== mood) {
-            lastFaceKey = mood;
-            mouthMat.map = mouthTex[target.mouth]; mouthMat.needsUpdate = true;
-            blushMat.opacity = mood === 'happy' || mood === 'moon' ? 1 : mood === 'neutral' ? 0.7 : 0.35;
-        }
-        if (mood === 'panic') mouth.scale.x = 1 + Math.sin(t * 16) * 0.08;
-        else mouth.scale.x = 1;
-        blinkAt -= dt;
-        if (blinkAt <= 0) { blinkT = 0; blinkAt = 2.2 + Math.random() * 3; }
-        let closed = false;
-        if (blinkT >= 0) { blinkT += dt; closed = blinkT < 0.13; if (blinkT > 0.13) blinkT = -1; }
-        if (jumpT >= 0 && jumpT < 0.25) closed = true;   // หลับตาปี๋ตอนโดนแหย่
-        const et = eyeTex[mood] || eyeTex.neutral;
-        const wantMap = closed && EYE_KIND[mood] !== 'arc' ? et.closed : et.open;
-        if (eyeMat.map !== wantMap) { eyeMat.map = wantMap; eyeMat.needsUpdate = true; }
-        const eyePop = mood === 'panic' ? 1.08 + Math.sin(t * 20) * 0.03 : 1;
-        eyes.forEach(e => e.scale.setScalar(eyePop));
-
-        // แขน: ขวาโบกมือ / panic เอามือกุมหัว
-        const wave = Math.sin(t * 9 * motion) * cur.wave;
-        arms[1].rotation.z = cur.armR + wave + (mood === 'panic' ? Math.sin(t * 22) * 0.1 : 0);
-        arms[0].rotation.z = -(cur.armL + (mood === 'moon' ? Math.sin(t * 9 + 1) * 0.3 : 0)) - (mood === 'panic' ? Math.sin(t * 22 + 1) * 0.1 : 0);
-        arms.forEach(a => a.rotation.x = lerp(a.rotation.x, mood === 'sad' ? 0.25 : mood === 'neutral' ? 0.1 : 0, damp(dt, 4)));
-
-        sweats.forEach(d => {
-            if (!d.visible) return;
-            d.userData.t = (d.userData.t + dt * 1.3) % 1;
-            const u = d.userData.t, s = d.userData.side;
-            d.position.set(s * (0.52 + u * 0.3), 0.32 + Math.sin(u * Math.PI) * 0.22 - u * 0.3, 0.12);
-        });
-        tears.forEach(d => {
-            d.visible = mood === 'sad';
-            if (!d.visible) return;
-            d.userData.t = (d.userData.t + dt * 0.7) % 1;
-            const u = d.userData.t, x = d.userData.side * (EYE.x + 0.04 + u * 0.04), y = EYE.y - 0.13 - u * 0.26;
-            d.position.set(x, y, surf(x, y) + 0.02);
-            const k = 0.8 + Math.sin(u * Math.PI) * 0.35; d.scale.set(k, k * 1.35, k);
-        });
-
-        // เมฆ
-        cloud.scale.setScalar(Math.max(0.001, cur.cloud * 0.8));
-        cloud.visible = cur.cloud > 0.01;
-        cloud.position.set(bot.position.x, 2.12 + Math.sin(t * 1.2) * 0.05, -0.35);
-        let flashI = 0;
-        if (target.flash) {
-            flashCD -= dt;
-            if (flashCD <= 0) { flashCD = 1.5 + Math.random() * 2.5; flash.userData.t = 0; }
-            if (flash.userData.t != null) {
-                flash.userData.t += dt;
-                const ft = flash.userData.t;
-                flashI = ft < 0.08 || (ft > 0.14 && ft < 0.2) ? 1 : 0;
-                if (ft > 0.3) flash.userData.t = null;
-            }
-        }
-        flash.intensity = flashI * 25;
-        bolt.material.opacity = flashI;
-
-        // เงา
-        const lift = bot.position.y - BOT_BASE_Y;
-        shadow.position.x = bot.position.x;
-        shadow.scale.setScalar(1 - Math.min(lift, 1) * 0.35);
-        shadowMat.opacity = 1 - Math.min(lift, 1) * 0.5;
-
-        // กองเหรียญ
-        stackCoins.forEach((m, i) => {
-            const u = m.userData;
-            if (m.position.y > u.ty) { u.vy += 9.8 * dt; m.position.y = Math.max(u.ty, m.position.y - u.vy * dt); }
-            if (goalFull && i === stackCoins.length - 1) m.rotation.y += dt * 2;
-        });
-
-        updateParticles(dt, t);
-    }
-
-    // วนลูปเฉพาะตอนการ์ดอยู่บนจอและแท็บเปิดอยู่ (ประหยัดแบต)
-    const clock = new THREE.Clock();
-    let running = false, inView = true, t = 0;
-    function frame() {
-        if (!running) return;
-        requestAnimationFrame(frame);
-        const dt = Math.min(clock.getDelta(), 0.05);
-        t += dt;
-        update(dt, t);
-        renderer.render(scene, camera);
-    }
-    function sync() {
-        const should = inView && document.visibilityState === 'visible';
-        if (should && !running) { running = true; clock.getDelta(); requestAnimationFrame(frame); }
-        else if (!should) running = false;
-    }
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(stage);
-    document.addEventListener('visibilitychange', sync);
-
-    function apply(s) {
-        if (!s) return;
-        if (s.mood) setMood(s.mood);
-        if ('goalPct' in s) setGoal(s.goalPct);
-    }
-    setMood('neutral');
-    apply(window.__btcMascot);
-    document.addEventListener('btc-mascot', e => apply(e.detail));
-
-    update(0.016, 0); renderer.render(scene, camera);
-    document.getElementById('moodCard').classList.add('mascot-ready');
-    sync();
 }
 
 // ---------------------------------------------------------------- BACKGROUND
@@ -2010,13 +1321,13 @@ function initBackground() {
     const tints = { moon: 0xF5D061, happy: 0x9be15d, neutral: 0xE2C063, sad: 0x7fa8ff, panic: 0xff5a5a };
     const tint = new THREE.Color(0xE2C063);
     let speedMul = 1;
-    function apply(s) {
-        if (!s || !s.mood) return;
-        tint.setHex(tints[s.mood] || 0xE2C063);
-        speedMul = s.mood === 'panic' ? 3 : s.mood === 'moon' ? 2.2 : s.mood === 'sad' ? 0.6 : 1;
+    function apply(mood) {
+        if (!mood) return;
+        tint.setHex(tints[mood] || 0xE2C063);
+        speedMul = mood === 'panic' ? 3 : mood === 'moon' ? 2.2 : mood === 'sad' ? 0.6 : 1;
     }
-    apply(window.__btcMascot);
-    document.addEventListener('btc-mascot', e => apply(e.detail));
+    apply(window.__btcMood);
+    document.addEventListener('btc-mood', e => apply(e.detail));
 
     function resize() {
         renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -2056,7 +1367,6 @@ function initBackground() {
     frame();
 }
 
-try { initMascot(); } catch (e) { console.warn('Mascot 3D disabled:', e); }
 if (!reduceMotion) { try { initBackground(); } catch (e) { console.warn('3D background disabled:', e); } }
 </script>
 </body>
