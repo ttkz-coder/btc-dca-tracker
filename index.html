@@ -754,10 +754,10 @@ function renderFearGreedCard() {
 
 // --- Relative Unrealized Profit (RUP) ---
 // RUP = กำไรที่ยังไม่ขายของเหรียญทั้งหมดในตลาด ÷ Market Cap (ค่า 0–1)
-// ข้อมูลจาก BGeometrics (bitcoin-data.com) ซึ่งจำกัดจำนวนเรียกต่อชั่วโมง จึง cache ไว้ 6 ชม.
-const RUP_CACHE_KEY = 'btcRupCache_v1';
+// ข้อมูลจาก BGeometrics (bitcoin-data.com) ดึงผ่าน GAS (?action=rup) เพราะเว็บต้นทางไม่เปิด CORS ให้เบราว์เซอร์
+// GAS cache ไว้ 6 ชม. ฝั่งหน้าเว็บก็ cache ใน localStorage อีกชั้น
+const RUP_CACHE_KEY = 'btcRupCache_v2';
 const RUP_TTL = 6 * 60 * 60 * 1000;
-const RUP_URLS = ['https://bitcoin-data.com/v1/rup', 'https://bitcoin-data.com/v1/relative-unrealized-profit'];
 let rupSeries = []; // [{ t: ms, v: 0..1 }] เรียงเก่า → ใหม่
 
 const RUP_ZONES = [
@@ -768,32 +768,22 @@ const RUP_ZONES = [
 ];
 const rupZone = v => RUP_ZONES.find(z => v < z.max) || RUP_ZONES[3];
 
-// API บางตัวตั้งชื่อ field ต่างกัน: หาวันที่ + ตัวเลขค่า RUP ที่ไม่ใช่ timestamp
-function parseRupRow(r) {
-    if (!r || typeof r !== 'object') return null;
-    const t = r.unixTs ? Number(r.unixTs) * (Number(r.unixTs) < 1e12 ? 1000 : 1) : Date.parse(r.d || r.date || r.theDay || '');
-    const key = Object.keys(r).find(k => /rup|relative/i.test(k)) || Object.keys(r).find(k => !/^(d|date|theDay|unixTs|timestamp|t)$/i.test(k) && isFinite(parseFloat(r[k])));
-    const v = key ? parseFloat(r[key]) : NaN;
-    return isFinite(t) && isFinite(v) ? { t, v } : null;
-}
-
 async function fetchRUP() {
     try {
         const c = JSON.parse(localStorage.getItem(RUP_CACHE_KEY));
         if (c?.series?.length) { rupSeries = c.series; renderRUP(); if (Date.now() - c.savedAt < RUP_TTL) return; }
     } catch (e) {}
-    for (const url of RUP_URLS) {
-        try {
-            const data = await fetchWithRetry(url, {}, 1, 1000, 12000);
-            const rows = (Array.isArray(data) ? data : [data]).map(parseRupRow).filter(Boolean).sort((a, b) => a.t - b.t);
-            if (!rows.length) continue;
-            rupSeries = rows.slice(-400);
+    try {
+        const data = await fetchWithRetry(`${SCRIPT_URL}?action=rup`, {}, 2, 1500, GAS_TIMEOUT);
+        const rows = (data.series || []).map(([t, v]) => ({ t: Number(t), v: Number(v) })).filter(p => isFinite(p.t) && isFinite(p.v));
+        if (rows.length) {
+            rupSeries = rows;
             try { localStorage.setItem(RUP_CACHE_KEY, JSON.stringify({ series: rupSeries, savedAt: Date.now() })); } catch (e) {}
-            renderRUP();
-            return;
-        } catch (e) {}
+        }
+    } catch (e) {
+        console.warn('RUP unavailable:', e.message);
     }
-    if (!rupSeries.length) renderRUP();
+    renderRUP();
 }
 
 function rupAt(daysAgo) {

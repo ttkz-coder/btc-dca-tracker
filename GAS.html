@@ -109,8 +109,59 @@ function validateTx(d) {
   return [d.date, price, amountUSD, amountBTC];
 }
 
+// --- Relative Unrealized Profit (on-chain) ---
+// bitcoin-data.com ไม่ส่ง CORS header ให้เบราว์เซอร์ จึงให้ GAS ดึงแทน และ cache ไว้ 6 ชม. เพราะ API ฟรีจำกัดจำนวนครั้ง
+const RUP_URLS = [
+  'https://bitcoin-data.com/v1/rup',
+  'https://bitcoin-data.com/v1/relative-unrealized-profit'
+];
+const RUP_CACHE_KEY = 'rup_v1';
+const RUP_CACHE_SEC = 6 * 60 * 60;
+
+// แปลงแต่ละแถวเป็น [เวลา ms, ค่า] โดยไม่ผูกกับชื่อ field ตายตัว
+function parseRupRow(r) {
+  if (!r || typeof r !== 'object') return null;
+  let t = NaN;
+  if (r.unixTs) { t = Number(r.unixTs); if (t < 1e12) t *= 1000; }
+  else t = Date.parse(r.d || r.date || r.theDay || '');
+  const keys = Object.keys(r);
+  const key = keys.find(k => /rup|relative/i.test(k)) ||
+              keys.find(k => !/^(d|date|theDay|unixTs|timestamp|t)$/i.test(k) && isFinite(parseFloat(r[k])));
+  const v = key ? parseFloat(r[key]) : NaN;
+  return isFinite(t) && isFinite(v) ? [t, Math.round(v * 10000) / 10000] : null;
+}
+
+function getRup(force) {
+  const cache = CacheService.getScriptCache();
+  if (!force) {
+    const hit = cache.get(RUP_CACHE_KEY);
+    if (hit) return JSON.parse(hit);
+  }
+  const tried = [];
+  for (const url of RUP_URLS) {
+    try {
+      const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { Accept: 'application/json' } });
+      const code = res.getResponseCode(), body = res.getContentText();
+      tried.push({ url: url, code: code, sample: body.slice(0, 160) });
+      if (code !== 200) continue;
+      const data = JSON.parse(body);
+      const rows = (Array.isArray(data) ? data : [data]).map(parseRupRow).filter(Boolean).sort((a, b) => a[0] - b[0]);
+      if (!rows.length) continue;
+      const out = { status: 'success', source: url, series: rows.slice(-400), fetchedAt: Date.now() };
+      cache.put(RUP_CACHE_KEY, JSON.stringify(out), RUP_CACHE_SEC);
+      return out;
+    } catch (err) {
+      tried.push({ url: url, error: String(err && err.message || err) });
+    }
+  }
+  const detail = tried.map(x => x.url.split('/').pop() + ' → ' + (x.code || x.error)).join(', ');
+  return { status: 'error', message: 'RUP source unavailable (' + detail + ')', tried: tried };
+}
+
 function doGet(e) {
   try {
+    const action = e && e.parameter && e.parameter.action;
+    if (action === 'rup') return jsonOut(getRup(e.parameter.force === '1'));
     return jsonOut(readAll(getSheets()));
   } catch (error) {
     return jsonOut({ status: "error", error: error.message, message: error.message });
