@@ -111,12 +111,14 @@ function validateTx(d) {
 
 // --- Relative Unrealized Profit (on-chain) ---
 // bitcoin-data.com ไม่ส่ง CORS header ให้เบราว์เซอร์ จึงให้ GAS ดึงแทน และ cache ไว้ 6 ชม. เพราะ API ฟรีจำกัดจำนวนครั้ง
+// BGeometrics เรียก RUP ว่า NUP (Net Unrealized Profit) — ตัวชี้วัดเดียวกัน
+// แผนฟรีจำกัด 10 ครั้ง/ชม. และ 15 ครั้ง/วัน และไม่ให้ข้อมูล 7 วันล่าสุด
 const RUP_URLS = [
-  'https://bitcoin-data.com/v1/rup',
-  'https://bitcoin-data.com/v1/relative-unrealized-profit'
+  'https://bitcoin-data.com/v1/nup'
 ];
 const RUP_CACHE_KEY = 'rup_v1';
 const RUP_CACHE_SEC = 6 * 60 * 60;
+const RUP_ERROR_CACHE_SEC = 30 * 60; // พักไว้ 30 นาทีเมื่อดึงไม่ได้ จะได้ไม่เผาโควต้า
 
 // แปลงแต่ละแถวเป็น [เวลา ms, ค่า] โดยไม่ผูกกับชื่อ field ตายตัว
 function parseRupRow(r) {
@@ -125,7 +127,7 @@ function parseRupRow(r) {
   if (r.unixTs) { t = Number(r.unixTs); if (t < 1e12) t *= 1000; }
   else t = Date.parse(r.d || r.date || r.theDay || '');
   const keys = Object.keys(r);
-  const key = keys.find(k => /rup|relative/i.test(k)) ||
+  const key = keys.find(k => /^(nup|rup)$|relative/i.test(k)) ||
               keys.find(k => !/^(d|date|theDay|unixTs|timestamp|t)$/i.test(k) && isFinite(parseFloat(r[k])));
   const v = key ? parseFloat(r[key]) : NaN;
   return isFinite(t) && isFinite(v) ? [t, Math.round(v * 10000) / 10000] : null;
@@ -155,7 +157,15 @@ function getRup(force) {
     }
   }
   const detail = tried.map(x => x.url.split('/').pop() + ' → ' + (x.code || x.error)).join(', ');
-  return { status: 'error', message: 'RUP source unavailable (' + detail + ')', tried: tried };
+  const fail = { status: 'error', message: 'RUP source unavailable (' + detail + ')', tried: tried };
+  cache.put(RUP_CACHE_KEY, JSON.stringify(fail), RUP_ERROR_CACHE_SEC);
+  return fail;
+}
+
+// รันจากตัวแก้ไข Apps Script: ขอสิทธิ์ที่ขาด (เช่น "เชื่อมต่อบริการภายนอก") แล้วดึง RUP ใหม่ ดูผลใน "บันทึกการดำเนินการ"
+function testRup() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  console.log(JSON.stringify(getRup(true)).slice(0, 500));
 }
 
 function doGet(e) {
