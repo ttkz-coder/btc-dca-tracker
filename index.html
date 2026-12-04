@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- three.js (ES module) สำหรับมาสคอต 3D และฉากพื้นหลัง -->
+    <!-- three.js (ES module) สำหรับฉากพื้นหลัง 3D -->
     <script type="importmap">
         { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
     </script>
@@ -292,6 +292,53 @@
                             <svg id="fgSpark" viewBox="0 0 300 60" preserveAspectRatio="none" class="w-full h-14" aria-hidden="true"></svg>
                         </div>
                         <p id="fgComment" class="text-xs text-gray-300 leading-relaxed bg-white/5 border border-white/10 rounded-xl px-3 py-2">รอแป๊บค่ะ กำลังวัดชีพจรตลาด...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RELATIVE UNREALIZED PROFIT (RUP) CARD -->
+            <div id="rupCard" class="glass-card p-5 md:p-6 relative overflow-hidden">
+                <div id="rupGlow" class="absolute -right-10 -top-10 w-40 h-40 rounded-full blur-[50px] pointer-events-none opacity-30 transition-colors duration-700" style="background:#9ca3af"></div>
+                <div class="flex justify-between items-center mb-3 relative">
+                    <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase flex items-center gap-2">
+                        <i class="fas fa-layer-group text-gold-400"></i> Relative Unrealized Profit
+                        <button type="button" id="rupInfoBtn" class="w-5 h-5 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white text-[10px]" title="RUP คืออะไร?"><i class="fas fa-question"></i></button>
+                    </h3>
+                    <span id="rupUpdated" class="text-[10px] text-gray-500 font-num">--</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-end gap-3">
+                            <p id="rupValue" class="font-num text-4xl font-bold text-gray-300">--</p>
+                            <div class="pb-1">
+                                <p id="rupZone" class="text-sm font-bold text-gray-400">กำลังโหลด...</p>
+                                <p class="text-[10px] text-gray-500">ทั้งตลาด (on-chain)</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="relative h-2 rounded-full" style="background:linear-gradient(90deg,#4CAF50 0%,#9be15d 30%,#9ca3af 50%,#ff9a4d 70%,#FF4D4D 100%)">
+                                <div id="rupMarker" class="absolute -top-1 w-4 h-4 -ml-2 rounded-full bg-white border-2 border-dark shadow-[0_0_8px_rgba(255,255,255,0.6)] transition-all duration-1000" style="left:0%;opacity:0"></div>
+                            </div>
+                            <div class="flex justify-between text-[9px] text-gray-500 mt-1.5 font-num"><span>0 ถูก</span><span>0.3</span><span>0.5</span><span>0.7</span><span>1 แพง</span></div>
+                        </div>
+                        <div id="rupDeltas" class="grid grid-cols-2 gap-2">
+                            <div class="bg-black/30 border border-white/5 rounded-xl p-2.5 text-center"><p class="text-[10px] text-gray-500">30 วันก่อน</p><p class="font-num font-bold text-lg text-gray-300">--</p></div>
+                            <div class="bg-black/30 border border-white/5 rounded-xl p-2.5 text-center"><p class="text-[10px] text-gray-500">1 ปีก่อน</p><p class="font-num font-bold text-lg text-gray-300">--</p></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-500 mb-1"><span>ย้อนหลัง 1 ปี</span><span id="rupRange" class="font-num">--</span></div>
+                            <svg id="rupSpark" viewBox="0 0 300 60" preserveAspectRatio="none" class="w-full h-14" aria-hidden="true"></svg>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-[0.15em]">RUP พอร์ตเรา</p>
+                                <p class="text-[10px] text-gray-500">กำไรที่ยังไม่ขาย ÷ มูลค่าพอร์ต</p>
+                            </div>
+                            <p id="rupMine" class="font-num font-bold text-lg text-gray-300">--</p>
+                        </div>
+                        <p id="rupComment" class="text-xs text-gray-300 leading-relaxed bg-white/5 border border-white/10 rounded-xl px-3 py-2">รอแป๊บค่ะ กำลังนับว่าทั้งตลาดกำไรค้างอยู่เท่าไหร่...</p>
                     </div>
                 </div>
             </div>
@@ -705,6 +752,131 @@ function renderFearGreedCard() {
     }
 }
 
+// --- Relative Unrealized Profit (RUP) ---
+// RUP = กำไรที่ยังไม่ขายของเหรียญทั้งหมดในตลาด ÷ Market Cap (ค่า 0–1)
+// ข้อมูลจาก BGeometrics (bitcoin-data.com) ซึ่งจำกัดจำนวนเรียกต่อชั่วโมง จึง cache ไว้ 6 ชม.
+const RUP_CACHE_KEY = 'btcRupCache_v1';
+const RUP_TTL = 6 * 60 * 60 * 1000;
+const RUP_URLS = ['https://bitcoin-data.com/v1/rup', 'https://bitcoin-data.com/v1/relative-unrealized-profit'];
+let rupSeries = []; // [{ t: ms, v: 0..1 }] เรียงเก่า → ใหม่
+
+const RUP_ZONES = [
+    { max: 0.3, th: 'โซนสะสม', color: '#4CAF50', lines: ['ทั้งตลาดแทบไม่มีกำไรเหลือ คนส่วนใหญ่เจ็บตัวอยู่ค่ะ ประวัติศาสตร์บอกว่าแถวนี้คือช่วงเก็บของ', 'กำไรทั้งตลาดบางเฉียบ ใครยัง DCA ได้ตอนนี้ อนาคตจะขอบคุณตัวเองค่ะ'] },
+    { max: 0.5, th: 'ปกติ', color: '#9be15d', lines: ['กำไรค้างในตลาดยังกลางๆ ไม่ร้อนไม่หนาว DCA ตามแผนไปค่ะ', 'ยังไม่มีสัญญาณฟองสบู่ค่ะ ใจเย็นๆ เก็บต่อไป'] },
+    { max: 0.7, th: 'เริ่มคึก', color: '#ff9a4d', lines: ['คนในตลาดกำไรค้างเยอะแล้วค่ะ ยิ่งกำไรเยอะ ยิ่งมีคนอยากกดขาย', 'เริ่มร้อนแล้วค่ะ อย่าอัดเงินเพิ่มเพราะ FOMO นะคะ'] },
+    { max: 9,   th: 'ฟองสบู่', color: '#FF4D4D', lines: ['กำไรค้างทั้งตลาดสูงระดับยอดดอยในอดีตค่ะ 🚩 คิดแผนขายทำกำไรบ้างได้แล้ว', 'ทุกคนกำไรหมด... ซึ่งเป็นสัญญาณอันตรายที่สุดค่ะ ระวังด้วย'] },
+];
+const rupZone = v => RUP_ZONES.find(z => v < z.max) || RUP_ZONES[3];
+
+// API บางตัวตั้งชื่อ field ต่างกัน: หาวันที่ + ตัวเลขค่า RUP ที่ไม่ใช่ timestamp
+function parseRupRow(r) {
+    if (!r || typeof r !== 'object') return null;
+    const t = r.unixTs ? Number(r.unixTs) * (Number(r.unixTs) < 1e12 ? 1000 : 1) : Date.parse(r.d || r.date || r.theDay || '');
+    const key = Object.keys(r).find(k => /rup|relative/i.test(k)) || Object.keys(r).find(k => !/^(d|date|theDay|unixTs|timestamp|t)$/i.test(k) && isFinite(parseFloat(r[k])));
+    const v = key ? parseFloat(r[key]) : NaN;
+    return isFinite(t) && isFinite(v) ? { t, v } : null;
+}
+
+async function fetchRUP() {
+    try {
+        const c = JSON.parse(localStorage.getItem(RUP_CACHE_KEY));
+        if (c?.series?.length) { rupSeries = c.series; renderRUP(); if (Date.now() - c.savedAt < RUP_TTL) return; }
+    } catch (e) {}
+    for (const url of RUP_URLS) {
+        try {
+            const data = await fetchWithRetry(url, {}, 1, 1000, 12000);
+            const rows = (Array.isArray(data) ? data : [data]).map(parseRupRow).filter(Boolean).sort((a, b) => a.t - b.t);
+            if (!rows.length) continue;
+            rupSeries = rows.slice(-400);
+            try { localStorage.setItem(RUP_CACHE_KEY, JSON.stringify({ series: rupSeries, savedAt: Date.now() })); } catch (e) {}
+            renderRUP();
+            return;
+        } catch (e) {}
+    }
+    if (!rupSeries.length) renderRUP();
+}
+
+function rupAt(daysAgo) {
+    if (!rupSeries.length) return null;
+    const target = rupSeries[rupSeries.length - 1].t - daysAgo * 86400000;
+    let best = null;
+    for (const p of rupSeries) if (p.t <= target + 43200000) best = p;
+    return best && Math.abs(best.t - target) < 5 * 86400000 ? best : null;
+}
+
+function renderRUP() {
+    if (!document.getElementById('rupCard')) return;
+    renderMyRUP();
+    const valEl = document.getElementById('rupValue'), zoneEl = document.getElementById('rupZone'), comment = document.getElementById('rupComment');
+    if (!rupSeries.length) {
+        zoneEl.textContent = 'ดึงข้อมูลไม่ได้';
+        comment.textContent = '💬 แหล่งข้อมูล on-chain ไม่ตอบค่ะ (อาจโดนจำกัดจำนวนครั้ง) เดี๋ยวลองใหม่รอบหน้านะคะ';
+        return;
+    }
+    const last = rupSeries[rupSeries.length - 1], v = last.v, zone = rupZone(v);
+    valEl.textContent = v.toFixed(3); valEl.style.color = zone.color;
+    zoneEl.textContent = zone.th; zoneEl.style.color = zone.color;
+    document.getElementById('rupGlow').style.background = zone.color;
+    const m = document.getElementById('rupMarker');
+    m.style.left = `${Math.max(0, Math.min(1, v)) * 100}%`; m.style.opacity = 1;
+    document.getElementById('rupUpdated').textContent = `ข้อมูล ${new Date(last.t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}`;
+
+    const cells = document.getElementById('rupDeltas').children;
+    [30, 365].forEach((d, i) => {
+        const p = rupAt(d), el = cells[i].querySelector('p:last-child');
+        if (!p) { el.textContent = '--'; el.style.color = ''; return; }
+        const diff = v - p.v;
+        el.innerHTML = `${p.v.toFixed(2)}<span class="text-[10px] ml-1 ${diff >= 0 ? 'text-danger' : 'text-success'}">${diff >= 0 ? '▲' : '▼'}${Math.abs(diff).toFixed(2)}</span>`;
+        el.style.color = rupZone(p.v).color;
+    });
+
+    const series = rupSeries.filter(p => p.t >= last.t - 365 * 86400000).map(p => p.v);
+    const spark = document.getElementById('rupSpark');
+    if (series.length > 1) {
+        const W = 300, H = 60, step = W / (series.length - 1), y = val => H - 4 - Math.max(0, Math.min(1, val)) * (H - 8);
+        const pts = series.map((val, i) => `${(i * step).toFixed(1)},${y(val).toFixed(1)}`).join(' ');
+        spark.innerHTML = `
+            <defs><linearGradient id="rupSparkFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${zone.color}" stop-opacity="0.35"/><stop offset="100%" stop-color="${zone.color}" stop-opacity="0"/></linearGradient></defs>
+            <line x1="0" x2="${W}" y1="${y(0.7)}" y2="${y(0.7)}" stroke="rgba(255,77,77,0.35)" stroke-dasharray="4 4"/>
+            <line x1="0" x2="${W}" y1="${y(0.3)}" y2="${y(0.3)}" stroke="rgba(76,175,80,0.35)" stroke-dasharray="4 4"/>
+            <polygon points="0,${H} ${pts} ${W},${H}" fill="url(#rupSparkFill)"/>
+            <polyline points="${pts}" fill="none" stroke="${zone.color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+        document.getElementById('rupRange').textContent = `ต่ำสุด ${Math.min(...series).toFixed(2)} · สูงสุด ${Math.max(...series).toFixed(2)}`;
+    }
+    if (comment.dataset.zone !== zone.th) {
+        comment.dataset.zone = zone.th;
+        comment.textContent = `💬 ${zone.lines[Math.floor(Math.random() * zone.lines.length)]}`;
+    }
+}
+
+// RUP ของพอร์ตเรา: (มูลค่าพอร์ต - เงินลงทุน) ÷ มูลค่าพอร์ต — นิยามเดียวกับของตลาด แค่คิดจากต้นทุนเรา
+function renderMyRUP() {
+    const el = document.getElementById('rupMine');
+    if (!el) return;
+    const s = calculateSummary();
+    if (!(s.portfolioValue > 0)) { el.textContent = '--'; el.className = 'font-num font-bold text-lg text-gray-300'; return; }
+    const r = s.unrealizedProfit / s.portfolioValue;
+    el.textContent = isPrivacyMode ? '***' : r.toFixed(3);
+    el.className = `font-num font-bold text-lg ${r >= 0 ? 'text-success' : 'text-danger'}`;
+}
+
+document.getElementById('rupInfoBtn').addEventListener('click', () => Swal.fire({
+    title: 'RUP คืออะไร?',
+    html: `<div class="text-left text-sm leading-relaxed text-gray-300">
+        <p><b>Relative Unrealized Profit</b> = กำไรที่ยังไม่ได้ขายของบิตคอยน์ทุกเหรียญในตลาด ÷ Market Cap</p>
+        <p class="mt-2">คิดจากราคาที่แต่ละเหรียญถูกย้ายครั้งล่าสุดบนบล็อกเชน เทียบกับราคาปัจจุบัน</p>
+        <ul class="mt-2 space-y-1">
+            <li>🟢 <b>&lt; 0.3</b> ตลาดกำไรน้อย มักเป็นช่วงก้นตลาด/โซนสะสม</li>
+            <li>⚪ <b>0.3–0.5</b> ปกติ</li>
+            <li>🟠 <b>0.5–0.7</b> คนกำไรเยอะ เริ่มมีแรงขาย</li>
+            <li>🔴 <b>&gt; 0.7</b> ระดับเดียวกับยอดดอยในอดีต</li>
+        </ul>
+        <p class="mt-2 text-xs text-gray-500">"RUP พอร์ตเรา" ใช้สูตรเดียวกัน แต่คิดจากต้นทุนของเราเอง · ข้อมูลตลาด: BGeometrics · ไม่ใช่คำแนะนำการลงทุนนะคะ</p>
+    </div>`,
+    customClass: { popup: 'dark-swal', confirmButton: 'dark-swal-confirm' },
+    confirmButtonText: 'เข้าใจแล้ว'
+}));
+
 // --- Halving API ---
 async function fetchBlockHeight() {
     const endpoints = [
@@ -883,6 +1055,7 @@ function renderSummary() {
     pEl.className = `font-num font-bold text-lg md:text-xl ${s.unrealizedProfit >= 0 ? 'text-success' : 'text-danger'}`;
     ppEl.className = `${s.unrealizedProfit >= 0 ? 'bg-success/10 border-success/30 text-success' : 'bg-danger/10 border-danger/30 text-danger'} font-num text-xs md:text-sm font-bold px-2.5 py-1 rounded-md border backdrop-blur-sm inline-block`;
     renderMood();
+    renderMyRUP();
 }
 
 // --- อารมณ์ตลาด (ใช้เปลี่ยนสีฉากหลัง 3D ตาม % เปลี่ยนแปลง 24 ชม.) ---
@@ -1185,6 +1358,7 @@ async function initializeApp() {
     
     document.getElementById('date').valueAsDate = new Date();
     fetchBlockHeight(); setInterval(fetchBlockHeight, 60000);
+    fetchRUP();
     // อัปเดตราคาเงียบๆ ทุก 60 วินาที ให้สีฉากหลังตามตลาดจริง (ข้ามตอนแท็บถูกซ่อน)
     setInterval(async () => {
         if (document.visibilityState !== 'visible' || !isDataLoaded) return;
