@@ -142,6 +142,14 @@
         .dark-swal-cancel { background: rgba(255,255,255,0.1) !important; color: white !important; border-radius: 8px !important; }
         .swal2-input.dark-swal-input { background: rgba(0,0,0,0.3) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: white !important; }
 
+        /* แถบเลื่อนราคาในเครื่องฝันกลางวัน */
+        .gold-range { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; touch-action: pan-y; }
+        .gold-range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #FF4D4D, #9ca3af 35%, #E2C063 65%, #F5D061); }
+        .gold-range::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #FF4D4D, #9ca3af 35%, #E2C063 65%, #F5D061); }
+        .gold-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: #F5D061; border: 3px solid #0B0E14; box-shadow: 0 0 0 1px #E2C063, 0 0 12px rgba(226,192,99,0.6); }
+        .gold-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #F5D061; border: 3px solid #0B0E14; box-shadow: 0 0 0 1px #E2C063, 0 0 12px rgba(226,192,99,0.6); }
+        .gold-range:focus-visible, #questCard button:focus-visible, #badgeCard button:focus-visible, #dreamCard button:focus-visible { outline: 2px solid #F5D061; outline-offset: 2px; border-radius: 12px; }
+
         /* 3D background (three.js) อยู่หลังเนื้อหาทั้งหมด */
         #bg3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
         #bg3d.ready { opacity: 1; }
@@ -249,6 +257,74 @@
                     </div>
                 </div>
             </div>
+
+            <!-- STACKER QUEST: เลเวล / ความต่อเนื่อง / เควสต์ (แสดงเมื่อ game-ui.js พร้อม) -->
+            <section id="questCard" class="hidden glass-card gold-border p-5 md:p-6 relative overflow-hidden" aria-label="Stacker Quest">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase flex items-center gap-2">
+                        <i class="fas fa-gamepad text-gold-400"></i> Stacker Quest
+                        <button type="button" id="questInfoBtn" class="w-6 h-6 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white text-[10px]" aria-label="วิธีเล่น"><i class="fas fa-question"></i></button>
+                    </h3>
+                    <span id="xpTotal" class="text-xs text-gray-400 font-num">0 XP</span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative w-20 h-20 md:w-24 md:h-24 shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8"/>
+                            <circle id="lvRing" cx="50" cy="50" r="42" fill="none" stroke="#E2C063" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" style="transition: stroke-dashoffset 1s ease"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                            <span class="text-[10px] text-gray-400 font-num">LV</span>
+                            <span id="lvNumber" class="font-num font-bold text-2xl md:text-3xl text-white mt-0.5">1</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p id="lvTitle" class="text-lg md:text-xl font-bold text-gold-400 leading-snug">มือใหม่หัดเก็บ</p>
+                        <p id="lvNext" class="text-xs text-gray-400 mt-0.5">--</p>
+                    </div>
+                    <div class="text-center shrink-0">
+                        <p class="flex items-center justify-center gap-1"><span id="streakFlame" class="text-2xl" aria-hidden="true">🔥</span><span id="streakNow" class="font-num font-bold text-3xl">0</span></p>
+                        <p class="text-[11px] text-gray-300">เดือนติดกัน</p>
+                        <p id="streakBest" class="text-[10px] text-gray-500">สถิติ 0 เดือน</p>
+                    </div>
+                </div>
+
+                <div id="streakCalendar" class="grid grid-cols-12 gap-1 md:gap-2 mt-5"></div>
+                <div class="flex items-center justify-between gap-3 mt-3">
+                    <p id="streakMsg" class="text-xs text-gray-300 leading-relaxed"></p>
+                    <button type="button" id="streakCta" onclick="openAddModal()" class="hidden shrink-0 bg-gradient-to-r from-gold-500 to-gold-600 text-dark px-3 py-2 rounded-lg text-xs font-bold"><i class="fas fa-plus mr-1"></i> เก็บงวดนี้</button>
+                </div>
+
+                <div class="mt-5 pt-5 border-t border-white/10">
+                    <div class="flex justify-between items-center mb-2.5">
+                        <h4 class="text-sm font-bold">เควสต์เดือนนี้</h4>
+                        <span id="questDays" class="text-xs text-gray-400">--</span>
+                    </div>
+                    <ul id="questList" class="flex flex-col gap-2"></ul>
+                </div>
+
+                <div class="mt-5 pt-5 border-t border-white/10">
+                    <h4 class="text-sm font-bold mb-2">ร่างต่อไป</h4>
+                    <div class="flex items-center gap-3">
+                        <span id="tierNow" class="text-2xl" aria-hidden="true">🥚</span>
+                        <div class="flex-1 h-2 bg-black/50 rounded-full overflow-hidden border border-white/5"><div id="tierBar" class="h-full w-0 bg-gradient-to-r from-gold-600 to-gold-400 transition-all duration-1000"></div></div>
+                        <span id="tierNext" class="text-2xl" aria-hidden="true">🦠</span>
+                    </div>
+                    <p id="tierText" class="text-xs text-gray-400 mt-1.5 font-num"></p>
+                </div>
+            </section>
+
+            <!-- เหรียญตรา -->
+            <section id="badgeCard" class="hidden glass-card p-5 md:p-6" aria-label="เหรียญตรา">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase flex items-center gap-2">
+                        <i class="fas fa-medal text-gold-400"></i> Achievements <span id="badgeCount" class="font-num text-white font-bold">0/0</span>
+                    </h3>
+                    <button type="button" id="badgeToggle" aria-controls="badgeGrid" aria-expanded="false" class="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-xs px-3 py-1.5 rounded transition-colors">ดูทั้งหมด</button>
+                </div>
+                <div id="badgeGrid" class="flex flex-col gap-4"></div>
+            </section>
 
             <!-- FEAR & GREED INDEX CARD -->
             <div id="fgCard" class="glass-card p-5 md:p-6 relative overflow-hidden scroll-mt-4">
@@ -408,6 +484,37 @@
                 </div>
             </div>
 
+            <!-- เครื่องฝันกลางวัน: ลองเลื่อนราคา BTC ดูมูลค่าพอร์ต -->
+            <section id="dreamCard" class="hidden glass-card p-5 md:p-6" aria-label="เครื่องฝันกลางวัน">
+                <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase mb-4 flex items-center gap-2">
+                    <i class="fas fa-cloud-moon text-gold-400"></i> เครื่องฝันกลางวัน
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
+                    <div>
+                        <label for="dreamSlider" class="text-xs text-gray-400">ถ้า 1 BTC ราคา</label>
+                        <p id="dreamPrice" class="font-num font-bold text-3xl">$0</p>
+                        <p id="dreamVsToday" class="text-xs text-gray-400 mt-0.5"></p>
+                        <input type="range" id="dreamSlider" min="0" max="1000" step="1" class="gold-range w-full mt-2">
+                        <div id="dreamPresets" class="grid grid-cols-5 gap-1.5 mt-2 font-num text-xs text-gray-300">
+                            <button type="button" data-dream="half" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-2">−50%</button>
+                            <button type="button" data-dream="now" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-2 font-sans">วันนี้</button>
+                            <button type="button" data-dream="x2" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-2">×2</button>
+                            <button type="button" data-dream="250k" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-2">$250K</button>
+                            <button type="button" data-dream="1m" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-2">$1M</button>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">พอร์ตเราจะเป็น</p>
+                        <p id="dreamValue" class="font-num font-bold text-3xl text-gold-400">$0.00</p>
+                        <p id="dreamProfit" class="text-xs font-num mt-1 text-gray-400"></p>
+                        <p class="text-xs text-gray-400 mt-4 mb-1.5">แลกได้อย่างใดอย่างหนึ่ง (ราคาคร่าวๆ)</p>
+                        <div id="dreamItems" class="flex flex-col gap-1.5"></div>
+                    </div>
+                </div>
+                <p id="dreamMsg" class="text-xs text-gray-300 leading-relaxed bg-white/5 border border-white/10 rounded-xl px-3 py-2 mt-4"></p>
+                <p class="text-[10px] text-gray-500 mt-2">ไว้ลองเล่นเท่านั้น ไม่ใช่การคาดการณ์ราคา</p>
+            </section>
+
             <!-- CHART SECTION -->
             <div class="glass-card p-4 md:p-6 w-full">
                 <h3 class="text-xs tracking-[0.15em] text-gray-400 uppercase mb-4 flex items-center gap-2">
@@ -513,6 +620,9 @@
         </div>
     </div>
 
+<!-- Stacker Quest: กติกา (game.js) และหน้าจอ (game-ui.js) ต้องโหลดก่อนสคริปต์หลัก -->
+<script src="game.js"></script>
+<script src="game-ui.js"></script>
 <script>
 // ---------- CONFIGURATION ----------
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLLGzRcWVe7_My9H3KMh43bWRts7RWW7fLx6wY0SJtz89PaE6YwoNYovaan604RWmE/exec'; 
@@ -1046,6 +1156,13 @@ function renderSummary() {
     ppEl.className = `${s.unrealizedProfit >= 0 ? 'bg-success/10 border-success/30 text-success' : 'bg-danger/10 border-danger/30 text-danger'} font-num text-xs md:text-sm font-bold px-2.5 py-1 rounded-md border backdrop-blur-sm inline-block`;
     renderMood();
     renderMyRUP();
+    questSafe(q => q.render());
+}
+
+// เกมเป็นของเสริม: ถ้าโหลดไม่ได้หรือพัง ต้องไม่กระทบการดูพอร์ตและการบันทึกข้อมูล
+function questSafe(fn) {
+    if (!window.StackQuest) return undefined;
+    try { return fn(window.StackQuest); } catch (e) { console.warn('Stacker Quest:', e); }
 }
 
 // --- อารมณ์ตลาด (ใช้เปลี่ยนสีฉากหลัง 3D ตาม % เปลี่ยนแปลง 24 ชม.) ---
@@ -1073,22 +1190,23 @@ function renderGoal() {
     document.getElementById('goalProgressText').textContent = isPrivacyMode ? `*** / *** BTC (***%)` : `${s.totalBTC.toFixed(4)} / ${btcGoal} BTC (${percent.toFixed(2)}%)`;
 }
 
+// เรียงจากมากไปน้อย, min = จำนวน BTC ขั้นต่ำ
 const badgesConfig = [
-    { id: 'humpback', icon: '🐋', name: 'Humpback Whale', condition: (s) => s.totalBTC >= 1000 },
-    { id: 'whale', icon: '🐳', name: 'Whale', condition: (s) => s.totalBTC >= 100 },
-    { id: 'shark', icon: '🦈', name: 'Shark', condition: (s) => s.totalBTC >= 10 },
-    { id: 'dolphin', icon: '🐬', name: 'Dolphin', condition: (s) => s.totalBTC >= 1 },
-    { id: 'fish', icon: '🐟', name: 'Fish', condition: (s) => s.totalBTC >= 0.1 },
-    { id: 'octopus', icon: '🐙', name: 'Octopus', condition: (s) => s.totalBTC >= 0.05 },
-    { id: 'crab', icon: '🦀', name: 'Crab', condition: (s) => s.totalBTC >= 0.01 },
-    { id: 'shrimp', icon: '🦐', name: 'Shrimp', condition: (s) => s.totalBTC >= 0.001 },
-    { id: 'plankton', icon: '🦠', name: 'Plankton', condition: (s) => s.totalBTC < 0.001 && s.totalBTC > 0 },
-    { id: 'egg', icon: '🥚', name: 'Newbie', condition: (s) => true } 
+    { id: 'humpback', icon: '🐋', name: 'Humpback Whale', min: 1000 },
+    { id: 'whale', icon: '🐳', name: 'Whale', min: 100 },
+    { id: 'shark', icon: '🦈', name: 'Shark', min: 10 },
+    { id: 'dolphin', icon: '🐬', name: 'Dolphin', min: 1 },
+    { id: 'fish', icon: '🐟', name: 'Fish', min: 0.1 },
+    { id: 'octopus', icon: '🐙', name: 'Octopus', min: 0.05 },
+    { id: 'crab', icon: '🦀', name: 'Crab', min: 0.01 },
+    { id: 'shrimp', icon: '🦐', name: 'Shrimp', min: 0.001 },
+    { id: 'plankton', icon: '🦠', name: 'Plankton', min: 0.00000001 },
+    { id: 'egg', icon: '🥚', name: 'Newbie', min: 0 }
 ];
 
 function renderBadges() {
     const s = calculateSummary();
-    const b = badgesConfig.find(x => x.condition(s));
+    const b = badgesConfig.find(x => s.totalBTC >= x.min);
     if (b) {
         document.getElementById('badgeIcon').textContent = isPrivacyMode ? '🔒' : b.icon;
         document.getElementById('badgeName').textContent = isPrivacyMode ? '***' : b.name;
@@ -1243,6 +1361,7 @@ form.addEventListener('submit', async e => {
     if (!date || !(pr > 0) || !(am > 0)) { Toast.fire({ icon: 'warning', title: 'Invalid inputs' }); resetBtn(); return; }
     if (amountInputCurrency === 'THB') { am /= thbRate; pr /= thbRate; }
     
+    const isEdit = !!editingRow, before = questSafe(q => q.snapshot());
     try {
         const payload = { date, price: pr, amountUSD: am, amountBTC: am / pr };
         if (editingRow) {
@@ -1252,7 +1371,8 @@ form.addEventListener('submit', async e => {
         } else {
             await postAction({ action: 'add', ...payload });
         }
-        fullRender(); closeAddModal(); Toast.fire({ icon: 'success', title: 'Record saved' });
+        fullRender(); closeAddModal();
+        if (!before || !questSafe(q => q.onSaved({ before, btc: am / pr, date, isEdit }))) Toast.fire({ icon: 'success', title: 'Record saved' });
     } catch (e) { Toast.fire({ icon: 'error', title: 'Error saving', text: e.message }); } 
     finally { resetBtn(); }
     
@@ -1283,8 +1403,14 @@ function editTransaction(rn) {
     openAddModal(); 
 }
 
+// วันนี้ตามเวลาเครื่อง (valueAsDate ใช้ UTC ทำให้ก่อน 7 โมงเช้าเวลาไทยได้วันที่ของเมื่อวาน)
+function todayLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function cancelEdit() {
-    editingRow = null; form.reset(); document.getElementById('date').valueAsDate = new Date();
+    editingRow = null; form.reset(); document.getElementById('date').value = todayLocal();
     document.getElementById('formTitle').textContent = "Add Transaction";
     document.getElementById('formIcon').className = "fas fa-plus";
     document.getElementById('submitBtnText').textContent = "Save Record";
@@ -1346,7 +1472,7 @@ async function initializeApp() {
     const icon = document.getElementById('privacyToggleIcon');
     icon.className = isPrivacyMode ? 'fas fa-eye-slash text-gray-600' : 'fas fa-eye text-sm';
     
-    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('date').value = todayLocal();
     fetchBlockHeight(); setInterval(fetchBlockHeight, 60000);
     fetchRUP();
     // อัปเดตราคาเงียบๆ ทุก 60 วินาที ให้สีฉากหลังตามตลาดจริง (ข้ามตอนแท็บถูกซ่อน)
@@ -1375,6 +1501,7 @@ async function initializeApp() {
     clearTimeout(timeout);
     fullRender();
     setSyncStatus(ok ? 'synced' : 'offline');
+    if (ok) questSafe(q => q.afterSync());
     if (!ok) Toast.fire({ icon: 'error', title: 'Could not load data from Google Sheet', text: cached ? 'Showing cached data' : 'Please try again' });
 }
 initializeApp();
